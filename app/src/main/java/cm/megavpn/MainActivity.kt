@@ -22,29 +22,44 @@ class MainActivity : Activity() {
     private lateinit var connectButton: Button
     private val worker = Executors.newSingleThreadExecutor()
     private var backend: GoBackend? = null
-    private var tunnelConfig: Config? = null
-    private var profileName = "mega-vpn"
+    private var tunnelConfig: Config?
+        get() = VpnRuntime.config
+        set(value) { VpnRuntime.config = value }
     private var isUp = false
-
-    private val tunnel = object : Tunnel {
-        override fun getName(): String = profileName
-        override fun onStateChange(newState: Tunnel.State) {
-            runOnUiThread {
-                isUp = newState == Tunnel.State.UP
-                renderConnectionState()
-            }
-        }
-    }
+    private val tunnel: Tunnel get() = VpnRuntime.tunnel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         backend = try {
-            GoBackend(applicationContext)
+            VpnRuntime.backend(applicationContext)
         } catch (e: Exception) {
             showError("Initialisation WireGuard impossible : ${e.message}")
             null
         }
         render()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        VpnRuntime.stateListener = { state ->
+            isUp = state == Tunnel.State.UP
+            renderConnectionState()
+        }
+        val activeBackend = backend ?: return
+        worker.execute {
+            try {
+                val state = activeBackend.getState(tunnel)
+                runOnUiThread {
+                    isUp = state == Tunnel.State.UP
+                    if (tunnelConfig != null) renderConnectionState()
+                    else status.text = "Importez un profil WireGuard pour commencer"
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    showError("Lecture de l'état VPN impossible : ${e.message ?: e.javaClass.simpleName}")
+                }
+            }
+        }
     }
 
     private fun render() {
@@ -134,7 +149,6 @@ class MainActivity : Activity() {
                 val parsed = contentResolver.openInputStream(uri)?.use { Config.parse(it) }
                     ?: throw IllegalArgumentException("Fichier illisible")
                 tunnelConfig = parsed
-                profileName = "mega-vpn"
                 profileLabel.text = "Profil WireGuard importé et analysé"
                 status.text = "Profil prêt. Autorisation Android requise à la première connexion."
                 connectButton.isEnabled = backend != null
@@ -203,6 +217,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        VpnRuntime.stateListener = null
         worker.shutdown()
         super.onDestroy()
     }
