@@ -2,6 +2,13 @@
 
 Dernière mise à jour : 4 décembre 2026.
 
+## Compilation vérifiée
+
+- GitHub Actions `Android CI` : succès sur le commit `3d95fa6464cfebdb392f31479d8e64d8ae164b1a`.
+- Tâche `gradle assembleDebug` : succès.
+- Artefact `mega-vpn-debug` généré (APK debug, environ 7,4 Mo).
+- Cette vérification confirme la compilation, pas l'installation ni le fonctionnement d'un tunnel sur appareil.
+
 ## Base Android
 
 - Configuration Gradle Kotlin DSL.
@@ -31,7 +38,7 @@ Dernière mise à jour : 4 décembre 2026.
 - Aucun endpoint/serveur VPN n'est provisionné.
 - Aucun profil client WireGuard valide n'est disponible dans le dépôt.
 - Aucun partenariat de données sponsorisées n'est confirmé.
-- Aucun APK n'a été compilé et testé sur un appareil à ce stade.
+- Un APK debug a été généré par CI, mais il n'a pas encore été installé ni testé sur un appareil.
 
 ## Règle de sécurité
 
