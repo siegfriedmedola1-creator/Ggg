@@ -121,7 +121,7 @@ class MainActivity : Activity() {
         parent.addView(EditText(this).apply {
             this.hint = if (hint.isBlank()) label else hint
             textSize = 14f
-            singleLine = true
+            setSingleLine(true)
         }, LinearLayout.LayoutParams(-1, -2))
     }
 }
