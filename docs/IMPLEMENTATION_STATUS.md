@@ -1,26 +1,42 @@
 # État réel de l'implémentation
 
-## Commit de démarrage Android
+Dernière mise à jour : 4 décembre 2026.
 
-Le dépôt contient maintenant une première coquille Android Kotlin :
-- configuration Gradle ;
-- module Android ;
-- écran d'accueil ;
-- bouton CONNECTER avec blocage explicite tant qu'aucun serveur et financement ne sont configurés ;
-- panneau Mode Expert (maquette uniquement) ;
-- workflow GitHub Actions pour compiler l'APK debug.
+## Base Android
 
-## Ce qui n'est PAS encore implémenté
+- Configuration Gradle Kotlin DSL.
+- Module Android natif Kotlin.
+- Écran d'accueil avec bouton CONNECTER.
+- Panneau Mode Expert (interface provisoire, non connecté au moteur).
+- GitHub Actions pour compiler l'APK debug.
+- Dépendance officielle WireGuard Android ajoutée : `com.wireguard.android:tunnel:1.0.20260102`.
+- Core library desugaring activé selon les instructions du projet WireGuard.
 
-- Aucun tunnel VPN réel.
-- Aucun service Android `VpnService`.
-- Aucun moteur WireGuard embarqué.
-- Aucun serveur VPN provisionné.
-- Aucun accès sponsorisé MTN/Orange/Camtel.
-- Aucun APK n'a encore été compilé ou testé sur un téléphone.
+## Ce qui reste à faire avant un vrai tunnel
 
-Le bouton ne simule donc pas une connexion. C'est volontaire : l'interface indique clairement l'absence de configuration.
+- Implémenter le service Android VPN qui respecte le cycle de vie système.
+- Implémenter l'interface `Tunnel` et initialiser le backend WireGuard.
+- Définir le format d'import du profil WireGuard et le valider.
+- Demander l'autorisation via `VpnService.prepare()`.
+- Gérer la connexion/déconnexion sur un thread d'arrière-plan.
+- Afficher l'état réel du tunnel et les erreurs.
+- Déclarer le service VPN dans le manifeste avec `BIND_VPN_SERVICE`.
+- Ajouter la notification persistante et les règles de premier plan compatibles Android ciblé.
+- Ajouter des tests unitaires de validation de profil et des tests instrumentés.
 
-## Prochaine étape technique
+## Limites actuelles — ne pas présenter comme terminé
 
-Intégrer le moteur WireGuard Android après validation de sa version, de son API et de ses exigences de compilation. Puis implémenter le service VPN, la gestion de permission Android, les notifications, l'état du tunnel, les tests de fuite DNS/IP et la mesure de trafic.
+- Le bouton CONNECTER ne démarre pas encore WireGuard.
+- Le panneau Expert est une maquette ; ses champs ne sont pas enregistrés ni appliqués.
+- Aucun endpoint/serveur VPN n'est provisionné.
+- Aucun profil client WireGuard valide n'est disponible dans le dépôt.
+- Aucun partenariat de données sponsorisées n'est confirmé.
+- Aucun APK n'a été compilé et testé sur un appareil à ce stade.
+
+## Règle de sécurité
+
+Ne jamais committer de clé privée, de fichier de configuration contenant une clé privée, de mot de passe ou de jeton d'accès. Les profils de test doivent utiliser des secrets factices et être injectés localement ou distribués de manière sécurisée.
+
+## Prochaine étape
+
+Implémenter le service Android et le cycle d'autorisation, puis relier le backend WireGuard à un profil de test. La connexion ne pourra être validée qu'avec un serveur contrôlé et une configuration de test fonctionnelle.
