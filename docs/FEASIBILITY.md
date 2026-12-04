@@ -60,3 +60,12 @@ Sources :
 - Une configuration SNI/Host/Payload ne donne pas à elle seule un accès Internet.
 - Les opérateurs peuvent bloquer ou modifier leurs réseaux ; ne pas dépendre de configurations non documentées.
 - Ne pas promettre « mégas gratuits » avant contrat, test terrain et vérification de facturation.
+
+
+## 8. Restriction contractuelle MTN à prendre en compte
+
+Les conditions générales d'abonnement MTN Cameroon consultées indiquent que l'abonné ne peut pas utiliser le service comme passerelle de réacheminement de trafic, gratuitement ou contre rémunération, sans autorisation préalable et écrite de MTNC. Elles interdisent également la revente commerciale de communications sans accord préalable.
+
+Conséquence : le modèle MEGA VPN ne doit pas faire transiter le trafic d'utilisateurs par des SIM MTN ni proposer un mécanisme de réacheminement sur le réseau MTN sans autorisation écrite spécifique. Le projet doit obtenir une validation contractuelle explicite avant tout pilote utilisant un tunnel pour acheminer le trafic d'Internet tiers.
+
+Source officielle : https://mtn.cm/fr/subscriber-terms-and-conditions/
